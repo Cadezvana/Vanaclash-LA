@@ -14,7 +14,7 @@ export function concreteTexture(size = 512) {
   const ctx = canvas.getContext('2d');
   const rng = mulberry32(9137);
 
-  ctx.fillStyle = '#8d949b';
+  ctx.fillStyle = '#eef1f3';
   ctx.fillRect(0, 0, size, size);
 
   // large soft blotches
@@ -34,7 +34,7 @@ export function concreteTexture(size = 512) {
   const img = ctx.getImageData(0, 0, size, size);
   const d = img.data;
   for (let i = 0; i < d.length; i += 4) {
-    const n = (rng() - 0.5) * 26;
+    const n = (rng() - 0.5) * 16;
     d[i] += n;
     d[i + 1] += n;
     d[i + 2] += n;
@@ -42,7 +42,7 @@ export function concreteTexture(size = 512) {
   ctx.putImageData(img, 0, 0);
 
   // horizontal form-work seams
-  ctx.strokeStyle = 'rgba(20,24,28,0.35)';
+  ctx.strokeStyle = 'rgba(46,52,58,0.28)';
   ctx.lineWidth = 2;
   for (let i = 0; i < 4; i++) {
     const y = (size / 4) * i + 6;
@@ -51,7 +51,7 @@ export function concreteTexture(size = 512) {
     ctx.lineTo(size, y);
     ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
   ctx.lineWidth = 1;
   for (let i = 0; i < 4; i++) {
     const y = (size / 4) * i + 8;
@@ -74,13 +74,13 @@ export function floorTileTexture(size = 256) {
   const ctx = canvas.getContext('2d');
   const rng = mulberry32(4421);
 
-  ctx.fillStyle = '#767d84';
+  ctx.fillStyle = '#e6e9eb';
   ctx.fillRect(0, 0, size, size);
 
   const img = ctx.getImageData(0, 0, size, size);
   const d = img.data;
   for (let i = 0; i < d.length; i += 4) {
-    const n = (rng() - 0.5) * 22;
+    const n = (rng() - 0.5) * 14;
     d[i] += n;
     d[i + 1] += n;
     d[i + 2] += n;
@@ -89,7 +89,7 @@ export function floorTileTexture(size = 256) {
 
   // bevel: bright top/left, dark bottom/right
   const pad = size * 0.055;
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
   ctx.lineWidth = size * 0.012;
   ctx.beginPath();
   ctx.moveTo(pad, size - pad);
@@ -97,19 +97,19 @@ export function floorTileTexture(size = 256) {
   ctx.lineTo(size - pad, pad);
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(10,14,18,0.55)';
+  ctx.strokeStyle = 'rgba(38,44,50,0.55)';
   ctx.beginPath();
   ctx.moveTo(size - pad, pad);
   ctx.lineTo(size - pad, size - pad);
   ctx.lineTo(pad, size - pad);
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(10,14,18,0.35)';
+  ctx.strokeStyle = 'rgba(38,44,50,0.45)';
   ctx.lineWidth = 2;
   ctx.strokeRect(1, 1, size - 2, size - 2);
 
   // scuffs
-  ctx.strokeStyle = 'rgba(14,18,22,0.18)';
+  ctx.strokeStyle = 'rgba(60,66,72,0.22)';
   ctx.lineWidth = 1.5;
   for (let i = 0; i < 14; i++) {
     const x = rng() * size;

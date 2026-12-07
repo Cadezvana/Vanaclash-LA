@@ -3,17 +3,20 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "VANACLASH // LA — a 3D first-person movement arena with sword, grapple, dash, slide and bunny-hop momentum.",
+  "description": "VANACLASH // LA \u2014 a 3D first-person movement arena with sword, grapple, dash, slide and bunny-hop momentum.",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
-    "test": "node tests/movement.test.js"
+    "lint": "eslint src",
+    "test": "node tests/movement.test.js && node tests/world.test.js && node tests/sim.test.js"
   },
   "dependencies": {
     "three": "^0.169.0"
   },
   "devDependencies": {
+    "eslint": "^9.15.0",
+    "globals": "^15.12.0",
     "vite": "^5.4.10"
   }
 }

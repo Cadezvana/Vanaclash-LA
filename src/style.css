@@ -288,6 +288,7 @@ body {
   background: var(--panel);
   border: 1px solid var(--line);
   border-top-color: rgba(255, 182, 72, 0.4);
+  -webkit-backdrop-filter: blur(9px);
   backdrop-filter: blur(9px);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
 }
@@ -414,6 +415,7 @@ body {
   padding: 8px 9px 7px;
   background: var(--panel);
   border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(9px);
   backdrop-filter: blur(9px);
   overflow: hidden;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
@@ -564,6 +566,7 @@ kbd {
     radial-gradient(110% 80% at 50% 0%, rgba(255, 138, 43, 0.09), transparent 60%),
     radial-gradient(90% 70% at 50% 100%, rgba(94, 242, 255, 0.06), transparent 65%),
     rgba(3, 6, 8, 0.82);
+  -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
   transition: opacity 260ms ease;
   cursor: pointer;

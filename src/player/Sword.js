@@ -4,7 +4,7 @@ import { clamp, damp, easeOutCubic, easeInCubic, smoothstep } from '../core/math
 
 /** Timeline (seconds). */
 const T_WINDUP = 0.075;
-const T_HIT = 0.105;
+const T_HIT = 0.17;
 const T_SLASH = 0.2;
 const T_FOLLOW = 0.31;
 const T_TOTAL = 0.56;
@@ -12,10 +12,10 @@ const TRAIL_LIFE = 0.17;
 const TRAIL_MAX = 30;
 
 const POSES = {
-  rest: { p: [0.32, -0.46, -0.7], r: [-0.08, 0.32, -0.38] },
-  windup: { p: [0.56, -0.26, -0.5], r: [0.34, 0.92, -1.02] },
-  slash: { p: [0.0, -0.36, -0.92], r: [-0.5, -0.72, 1.18] },
-  follow: { p: [-0.26, -0.62, -0.7], r: [-0.86, -1.08, 1.78] },
+  rest: { p: [0.30, -0.33, -0.72], r: [-0.08, 0.30, -0.36] },
+  windup: { p: [0.44, -0.24, -0.80], r: [0.25, 0.75, -0.30] },
+  slash: { p: [0.06, -0.34, -0.86], r: [-0.40, -0.55, 0.95] },
+  follow: { p: [-0.16, -0.44, -0.80], r: [-0.65, -0.95, 1.30] },
 };
 
 function lerpPose(a, b, t, outP, outE) {

@@ -55,7 +55,8 @@ export class Game {
       powerPreference: 'high-performance',
       stencil: false,
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    this.pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(Math.max(1, window.innerWidth), Math.max(1, window.innerHeight));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -121,9 +122,9 @@ export class Game {
   buildSky() {
     const srgb = (hex) => new THREE.Color().setHex(hex, THREE.NoColorSpace);
     const uniforms = {
-      topColor: { value: srgb(0x101d28) },
-      midColor: { value: srgb(0x2b4657) },
-      horizonColor: { value: srgb(0x8f5c33) },
+      topColor: { value: srgb(0x16283a) },
+      midColor: { value: srgb(0x3a5f78) },
+      horizonColor: { value: srgb(0xb0723c) },
       sunDir: { value: new THREE.Vector3(-0.55, 0.32, 0.42).normalize() },
     };
 
@@ -362,6 +363,20 @@ export class Game {
     this.input.requestLock();
     this.last = performance.now();
     this.acc = 0;
+
+    if (!this.introShown) {
+      this.introShown = true;
+      const hints = [
+        ['HOLD SPACE TO AUTO-HOP', 'perfect'],
+        ['SHIFT · DASH 105', 'dash'],
+        ['CTRL / C · SLIDE 91', ''],
+        ['RMB · GRAPPLE', 'dash'],
+        ['LMB · SWORD', ''],
+      ];
+      hints.forEach(([text, cls], i) => {
+        setTimeout(() => this.hud.toast(text, cls), 900 + i * 1500);
+      });
+    }
   }
 
   resume() {
@@ -422,6 +437,20 @@ export class Game {
     if (!Number.isFinite(dt) || dt <= 0) dt = 0.016;
     if (dt > 0.1) dt = 0.1;
     this.time += dt;
+
+    // adaptive resolution: if we are consistently slow, drop the pixel ratio
+    this.perfAcc = (this.perfAcc || 0) + dt;
+    this.perfFrames = (this.perfFrames || 0) + 1;
+    if (this.perfAcc > 2.5) {
+      const fps = this.perfFrames / this.perfAcc;
+      if (fps < 42 && this.pixelRatio > 1.0 && this.state === 'playing') {
+        this.pixelRatio = Math.max(1, this.pixelRatio - 0.5);
+        this.renderer.setPixelRatio(this.pixelRatio);
+        this.onResize();
+      }
+      this.perfAcc = 0;
+      this.perfFrames = 0;
+    }
 
     if (this.state === 'playing') {
       this.applyLook(dt);

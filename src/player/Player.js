@@ -144,8 +144,12 @@ export class Player {
       target = CFG.slide.jumpSpeed; // 91 → 91
       kind = 'slide';
     } else {
-      target = Math.max(this.speed, P.base) + CFG.hop.gain; // every hop +2
+      // Standing still keeps you still; with any momentum or steering you
+      // always leave the ground at least at walking speed. Every hop: +2.
+      const cruise = this.hasWish || this.speed > 4 ? P.base : 0;
+      target = Math.max(this.speed, cruise) + CFG.hop.gain;
       kind = 'hop';
+      if (this.speed < 0.5) this.moveDir.set(this.forwardX(), this.forwardZ());
     }
 
     this.speed = Math.min(P.maxSpeed, target);
@@ -235,6 +239,7 @@ export class Player {
     const wish = this.computeWish(input);
     const hasWish = wish.lengthSq() > 1e-6;
     this.wish = wish;
+    this.hasWish = hasWish;
     const grappling = this.isGrappling;
 
     // ---- discrete actions -------------------------------------------

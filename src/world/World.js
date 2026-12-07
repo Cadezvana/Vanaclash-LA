@@ -3,6 +3,7 @@ import { CFG, PALETTE } from '../config.js';
 import { mulberry32, randRange } from '../core/math.js';
 import { concreteTexture, floorTileTexture, glowTexture } from './textures.js';
 
+const CONCRETE_GAIN = 5.2; // authored colours are multipliers for the detail texture
 const TILE = CFG.world.tile;
 const N = CFG.world.grid;
 const HALF = (N * TILE) / 2;
@@ -50,7 +51,9 @@ class MeshBuilder {
         if (face.n[0] !== 0) this.uv.push(z / uvScale, y / uvScale);
         else if (face.n[1] !== 0) this.uv.push(x / uvScale, z / uvScale);
         else this.uv.push(x / uvScale, y / uvScale);
-        this.col.push(c.r, c.g, c.b);
+        // cheap contact darkening near the floor
+        const ao = 0.74 + 0.26 * Math.min(1, Math.max(0, y) / 2.6);
+        this.col.push(c.r * ao, c.g * ao, c.b * ao);
       }
       this.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
       this.count += 4;
@@ -130,9 +133,11 @@ export class World {
     this.buildTowers();
     this.buildWalls();
     this.buildPlaza();
+    this.buildObelisks();
     this.buildCatwalks();
     this.buildMesas();
     this.buildCover();
+    this.buildSpawnPad();
     this.buildLightsAndProps();
 
     this.finalizeMeshes();
@@ -145,7 +150,13 @@ export class World {
   }
 
   addBox(minX, minY, minZ, maxX, maxY, maxZ, opts = {}) {
-    const { color = PALETTE.concrete, glow = false, collide = true, uv = 8 } = opts;
+    const {
+      color = PALETTE.concrete,
+      glow = false,
+      collide = true,
+      uv = 8,
+      gain = CONCRETE_GAIN,
+    } = opts;
     if (maxX - minX <= 0 || maxY - minY <= 0 || maxZ - minZ <= 0) return;
 
     if (glow) {
@@ -154,6 +165,7 @@ export class World {
       // nudge each slab's tint so neighbouring concrete never looks cloned
       const c = new THREE.Color(color);
       c.offsetHSL(0, 0, (this.rng() - 0.5) * 0.035);
+      c.multiplyScalar(gain);
       this.concrete.box(minX, minY, minZ, maxX, maxY, maxZ, c.getHex(), uv);
     }
 
@@ -183,6 +195,7 @@ export class World {
         const z1 = this.tx(j + 1) - 0.1;
         const v = randRange(rng, -0.035, 0.035);
         const c = new THREE.Color('#3a4147').offsetHSL(0, 0, v);
+        c.multiplyScalar(CONCRETE_GAIN);
         this.floor.tile(x0, z0, x1, z1, 0, c.getHex());
       }
     }
@@ -192,12 +205,14 @@ export class World {
       color: '#10151a',
       collide: false,
       uv: 40,
+      gain: 2.2,
     });
     // apron beyond the arena walls
     this.addBox(-HALF - 90, -1.5, -HALF - 90, HALF + 90, -0.34, HALF + 90, {
       color: '#0a0e12',
       collide: false,
       uv: 60,
+      gain: 2.2,
     });
 
     // invisible ground collider
@@ -375,6 +390,34 @@ export class World {
     }
   }
 
+  buildObelisks() {
+    // a rhythm of slim towers along the outer ring — more grapple anchors,
+    // more alleys to cut through
+    const spots = [
+      [1.7, 10.6, 18],
+      [1.7, 18.6, 15],
+      [27.5, 10.6, 15],
+      [27.5, 18.6, 18],
+      [10.6, 1.7, 16],
+      [18.6, 1.7, 20],
+      [10.6, 27.5, 17],
+      [18.6, 27.5, 14],
+    ];
+
+    for (const [i, j, h] of spots) {
+      this.addTiledBox(i, j, i + 0.8, j + 0.8, 0, h, { color: '#3d454d' });
+      this.addTiledBox(i - 0.14, j - 0.14, i + 0.94, j + 0.94, h, h + 0.7, {
+        color: '#4a535b',
+        collide: false,
+      });
+      this.addTiledBox(i - 0.04, j - 0.04, i + 0.84, j + 0.12, h - 3.2, h - 2.7, {
+        color: '#ffb648',
+        glow: true,
+        collide: false,
+      });
+    }
+  }
+
   buildCatwalks() {
     const y = 13.2;
     const thick = 0.8;
@@ -504,6 +547,23 @@ export class World {
         });
       }
     }
+  }
+
+  buildSpawnPad() {
+    // glowing landing ring at the spawn, plus a centre mark
+    const y = 0.045;
+    const r = 5.2;
+    const w = 0.16;
+    const opts = { color: '#5ef2ff', glow: true, collide: false };
+    const c = this.spawn;
+    this.addBox(c.x - r, y, c.z - r, c.x + r, y + 0.02, c.z - r + w, opts);
+    this.addBox(c.x - r, y, c.z + r - w, c.x + r, y + 0.02, c.z + r, opts);
+    this.addBox(c.x - r, y, c.z - r + w, c.x - r + w, y + 0.02, c.z + r - w, opts);
+    this.addBox(c.x + r - w, y, c.z - r + w, c.x + r, y + 0.02, c.z + r - w, opts);
+
+    const amber = { color: '#ffb648', glow: true, collide: false };
+    this.addBox(c.x - 0.09, y, c.z - 1.4, c.x + 0.09, y + 0.02, c.z + 1.4, amber);
+    this.addBox(c.x - 1.4, y, c.z - 0.09, c.x + 1.4, y + 0.02, c.z + 0.09, amber);
   }
 
   buildLightsAndProps() {
