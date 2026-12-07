@@ -27,6 +27,7 @@ export class Game {
     this.time = 0;
     this.shake = 0;
     this.dashPunch = 0;
+    this.dashTilt = 0;
     this.lookSmooth = new THREE.Vector2();
 
     this.initRenderer();
@@ -40,7 +41,6 @@ export class Game {
     this.hud.setPlaying(false);
     this.hud.showStart(true);
     this.hud.showPause(false);
-    this.updateScaleHint();
     this.onResize();
 
     this.frame = this.frame.bind(this);
@@ -220,8 +220,8 @@ export class Game {
 
     p.events.onJump = ({ kind, speed, chain }) => {
       audio.jump(0.75 + speed / 260);
-      if (kind === 'dash') hud().toast(`DASH JUMP · ${speed.toFixed(1)}`, 'dash');
-      else if (kind === 'slide') hud().toast(`SLIDE JUMP · ${speed.toFixed(1)}`, '');
+      if (kind === 'dash') hud().toast('DASH JUMP', 'dash');
+      else if (kind === 'slide') hud().toast('SLIDE JUMP', '');
       if (chain === 5) hud().toast('HOP CHAIN ×5', 'perfect');
     };
 
@@ -246,17 +246,37 @@ export class Game {
       hud().toast('MOMENTUM LOST', '');
     };
 
-    p.events.onDash = () => {
+    p.events.onDash = ({ dir }) => {
       audio.dash();
       this.dashPunch = 1;
       this.shake = Math.max(this.shake, 0.5);
-      hud().toast('DASH · 105.0', 'dash');
+
+      // Kick the camera to the side you launched toward, so a left or right
+      // dash reads instantly instead of feeling like another forward one.
+      const rightX = Math.cos(p.yaw);
+      const rightZ = -Math.sin(p.yaw);
+      this.dashTilt = -(dir.x * rightX + dir.y * rightZ) * 0.08;
+
+      // A short wake trails out behind you along the dash line.
+      const bx = -dir.x;
+      const bz = -dir.y;
+      _v.set(p.pos.x + bx * 0.7, p.pos.y + p.eye * 0.55, p.pos.z + bz * 0.7);
+      this.effects.burst(_v, 9, {
+        color: 0x9ad8f0,
+        size: 1.6,
+        life: 0.28,
+        spread: 0.3,
+        gravity: 2.5,
+        vel: { x: bx * 4.5, y: 0.5, z: bz * 4.5 },
+      });
+
+      hud().toast('DASH', 'dash');
     };
 
     p.events.onSlide = () => {
       audio.slideStart();
       audio.slideLoop(true);
-      hud().toast('SLIDE · 91.0', '');
+      hud().toast('SLIDE', '');
     };
 
     p.events.onSlideEnd = () => {
@@ -378,8 +398,8 @@ export class Game {
       this.introShown = true;
       const hints = [
         ['HOLD SPACE TO AUTO-HOP', 'perfect'],
-        ['SHIFT · DASH 105', 'dash'],
-        ['CTRL / C · SLIDE 91', ''],
+        ['SHIFT · DASH', 'dash'],
+        ['CTRL / C · SLIDE', ''],
         ['RMB · GRAPPLE', 'dash'],
         ['LMB · SWORD', ''],
       ];
@@ -404,7 +424,6 @@ export class Game {
     this.state = 'paused';
     this.hud.showPause(true);
     this.hud.updateStats(this.player, this.sentinels);
-    this.updateScaleHint();
     this.audio.slideLoop(false);
     this.input.exitLock();
     this.input.dragLook = false;
@@ -413,6 +432,8 @@ export class Game {
   respawn() {
     this.player.reset();
     this.hud.snapSpeed(0);
+    this.dashTilt = 0;
+    this.dashPunch = 0;
     this.sentinels.reset();
     this.grapple.release();
     this.sword.reset();
@@ -424,16 +445,6 @@ export class Game {
     const m = CFG.motion;
     const next = Math.round((m.scale + dir * m.step) * 100) / 100;
     m.scale = Math.min(m.max, Math.max(m.min, next));
-    this.updateScaleHint();
-    this.hud?.toast(`WORLD MOTION ×${m.scale.toFixed(2)}`, 'dash');
-  }
-
-  updateScaleHint() {
-    const text = `WORLD MOTION ×${CFG.motion.scale.toFixed(2)}`;
-    const pause = document.getElementById('scaleHint');
-    const start = document.getElementById('startScale');
-    if (pause) pause.textContent = text;
-    if (start) start.textContent = `SPEEDO PRINTS THE DESIGN NUMBERS · ${text}`;
   }
 
   toggleFullscreen() {
@@ -580,6 +591,7 @@ export class Game {
 
     const speed01 = clamp((p.speed - CFG.player.base) / 145, 0, 1);
     this.dashPunch = damp(this.dashPunch, 0, 5, dt);
+    this.dashTilt = damp(this.dashTilt, 0, 6, dt);
     this.shake = damp(this.shake, 0, 7, dt);
 
     const fovTarget =
@@ -621,7 +633,7 @@ export class Game {
     cam.rotation.set(
       p.pitch + shakeY * 0.5,
       p.yaw,
-      this.roll + shakeX * 0.4,
+      this.roll + this.dashTilt + shakeX * 0.4,
       'YXZ'
     );
 

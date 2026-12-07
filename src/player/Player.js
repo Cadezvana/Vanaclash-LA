@@ -38,6 +38,7 @@ export class Player {
     this.dashTimer = 0;
     this.dashCooldown = 0;
     this.dashGrace = 0;
+    this.dashAim = 0;
     this.dashDir = new THREE.Vector2(0, -1);
 
     this.sliding = false;
@@ -76,6 +77,7 @@ export class Player {
     this.dashTimer = 0;
     this.dashCooldown = 0;
     this.dashGrace = 0;
+    this.dashAim = 0;
     this.sliding = false;
     this.slideTime = 0;
     this.slideCooldown = 0;
@@ -185,6 +187,7 @@ export class Player {
     this.dashTimer = CFG.dash.duration;
     this.dashCooldown = CFG.dash.cooldown;
     this.dashGrace = CFG.dash.duration + CFG.dash.grace;
+    this.dashAim = CFG.dash.aim;
     this.stats.dashes++;
     this.events.onDash?.({ dir: this.dashDir });
     return true;
@@ -227,6 +230,7 @@ export class Player {
     this.dashCooldown = Math.max(0, this.dashCooldown - dt);
     this.slideCooldown = Math.max(0, this.slideCooldown - dt);
     this.dashGrace = Math.max(0, this.dashGrace - dt);
+    this.dashAim = Math.max(0, this.dashAim - dt);
     this.hopBuffer = Math.max(0, this.hopBuffer - dt);
     this.stumble = Math.max(0, this.stumble - dt);
     this.landSpeed = Math.max(0, this.landSpeed - 60 * dt);
@@ -303,6 +307,10 @@ export class Player {
       this.speed = hs / CFG.motion.scale;
       if (hs > 0.2) this.moveDir.set(this.vel.x / hs, this.vel.z / hs);
     } else if (this.dashTimer > 0) {
+      // A dash goes wherever you are steering — up, down, left, right or a
+      // diagonal — and keeps re-reading the keys for the short aim window so
+      // hitting SHIFT a frame before (or after) the direction still works.
+      if (this.dashAim > 0 && hasWish) this.dashDir.copy(wish);
       this.moveDir.copy(this.dashDir);
     } else if (hasWish) {
       if (this.grounded || this.sliding) {

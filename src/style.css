@@ -658,42 +658,6 @@ kbd {
 .cg-row em { font-style: normal; color: var(--muted); }
 .cg-row b { color: var(--amber); font-weight: 600; }
 
-.laws {
-  margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-}
-
-.law {
-  padding: 8px 6px;
-  text-align: center;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--line-soft);
-}
-
-.law span {
-  display: block;
-  font-family: var(--mono);
-  font-size: 7.5px;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.law b {
-  display: block;
-  margin-top: 4px;
-  font-family: var(--sans);
-  font-size: 17px;
-  font-weight: 800;
-  color: #e8f2f5;
-  font-variant-numeric: tabular-nums;
-}
-
-.law.hot { border-color: rgba(255, 182, 72, 0.35); background: rgba(255, 138, 43, 0.07); }
-.law.hot b { color: var(--amber); }
-
 .rule-note {
   margin-top: 14px;
   font-family: var(--sans);
@@ -703,14 +667,6 @@ kbd {
 }
 
 .rule-note em { color: var(--green); font-style: normal; }
-
-.scale-note {
-  margin-top: 10px;
-  font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: 0.2em;
-  color: rgba(255, 182, 72, 0.75);
-}
 
 .enter {
   position: relative;
@@ -792,7 +748,6 @@ kbd {
   .legend { display: none; }
   .brand-kpis { display: none; }
   .control-grid { grid-template-columns: 1fr; }
-  .laws { grid-template-columns: repeat(3, 1fr); }
   .abilities { gap: 6px; }
   .ab { width: 66px; }
   .speedo { width: 230px; bottom: 96px; }
@@ -802,6 +757,5 @@ kbd {
 @media (max-height: 620px) {
   .panel { padding: 22px 24px; }
   .lede { display: none; }
-  .laws { margin-top: 12px; }
   .control-grid { margin-top: 12px; }
 }

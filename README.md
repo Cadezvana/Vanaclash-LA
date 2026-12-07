@@ -19,8 +19,8 @@ npm test           # headless movement + layout checks
 | mouse | look (pointer lock; falls back to click-drag) |
 | `LMB` | sword swing |
 | `RMB` | grapple — hold to stay attached, release to fly |
-| `SHIFT` | dash (105 u/s) |
-| `CTRL` / `C` | slide (91 u/s) |
+| `SHIFT` | dash — any of the four directions, or a diagonal |
+| `CTRL` / `C` | slide |
 | `SPACE` | jump — hold to auto-hop the instant you land |
 | `R` | respawn · `F` fullscreen · `M` mute · `ESC` pause |
 | `[` `]` | real world speed ×0.12 … ×1.00 (readout never changes) |
@@ -46,8 +46,13 @@ How it works:
 
 * **35** is the default ground speed. On the ground with no dash or slide
   running, momentum is pulled toward 35 (or 0 when you are not steering).
-* **Dash** pins you at 105 for 0.22 s and locks the direction. There is a 0.95 s
-  cooldown. Works on the ground or in the air.
+* **Dash** pins you at 105 for 0.22 s and there is a 0.95 s cooldown. Works on
+  the ground or in the air.
+* **Dash direction is your input**, not your camera — hold `A` and hit `SHIFT`
+  and you dash left, hold `S` and you dash back, `W`/`D` give forward/right, and
+  two keys together give a diagonal. The pressed direction keeps steering the
+  launch for `CFG.dash.aim` (0.12 s), so `SHIFT` a frame before or after `A`
+  still dashes left. After that the line is locked for the rest of the dash.
 * **Jumping out of a dash** inside the dash window (or the 0.3 s grace after it)
   resets you to **81** — a real cost, paid for height.
 * **Slide** pulls you to **91** and holds it while you are low and grounded.
@@ -77,8 +82,10 @@ and the world playable.
 * grapple swing speed is normalised the same way, so it still reports in
   display units
 * `[` and `]` change the scale live between 0.12× and 1.00× — the readout is
-  untouched, only the distance you actually cover changes (the current value is
-  shown on the start and pause screens)
+  untouched, only the distance you actually cover changes
+
+The HUD deliberately carries no speed table — no chips, no toast, no cooldown
+caption repeating 105 / 81 / 91. The gauge is the only place a number appears.
 
 ## The speedometer
 

@@ -64,6 +64,8 @@ export const CFG = {
     duration: 0.22,
     cooldown: 0.95,
     grace: 0.3, // window after the dash where a jump still counts as a dash jump
+    aim: 0.12, // the launch direction still follows your keys for this long,
+    // so SHIFT then A still dashes left instead of forward
   },
 
   slide: {

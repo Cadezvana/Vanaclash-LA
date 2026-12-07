@@ -234,6 +234,70 @@ console.log('\nVANACLASH movement checks\n');
   near(p.speed, CFG.player.base, 0.5, 'readout is independent of the motion scale');
 }
 
+/* -------------------------------------------------- dash in all four ways */
+{
+  const cases = [
+    ['KeyW', 0, -1, 'up / forward'],
+    ['KeyS', 0, 1, 'down / back'],
+    ['KeyA', -1, 0, 'left'],
+    ['KeyD', 1, 0, 'right'],
+  ];
+  for (const [key, dx, dz, name] of cases) {
+    const { p } = makePlayer();
+    const input = new FakeInput();
+    input.press(key);
+    sim(p, input, 0.5);
+    const from = { x: p.pos.x, z: p.pos.z };
+    input.press('ShiftLeft');
+    sim(p, input, 0.2);
+    near(p.dashDir.x, dx, 0.01, `dash ${name} aims along x`);
+    near(p.dashDir.y, dz, 0.01, `dash ${name} aims along z`);
+    const mx = p.pos.x - from.x;
+    const mz = p.pos.z - from.z;
+    ok(mx * dx + mz * dz > 2, `dash ${name} actually travels that way (${mx.toFixed(1)}, ${mz.toFixed(1)})`);
+    near(p.speed, CFG.dash.speed, 0.01, `dash ${name} still pins 105 u/s`);
+  }
+
+  // opposite direction straight out of a stopped walk
+  const { p } = makePlayer();
+  const input = new FakeInput();
+  input.press('KeyW');
+  sim(p, input, 0.5);
+  input.release('KeyW');
+  input.press('KeyS');
+  input.press('ShiftLeft');
+  sim(p, input, 0.1);
+  near(p.dashDir.y, 1, 0.01, 'back dash flips the launch direction');
+}
+
+/* ---------------------------------------- dash aim window (key order safe) */
+{
+  // SHIFT first, direction a couple of frames later — still dashes left
+  const { p } = makePlayer();
+  const input = new FakeInput();
+  input.press('ShiftLeft');
+  sim(p, input, 1 / 120);
+  ok(p.dashTimer > 0, 'dash starts before any direction is held');
+  input.press('KeyA');
+  sim(p, input, 4 / 120);
+  near(p.dashDir.x, -1, 0.01, 'SHIFT then A still dashes left');
+  const x0 = p.pos.x;
+  sim(p, input, 0.15);
+  ok(p.pos.x < x0 - 2, `late direction change moves the dash (${(p.pos.x - x0).toFixed(1)})`);
+
+  // once the aim window closes the line is locked
+  const p2 = makePlayer().p;
+  const i2 = new FakeInput();
+  i2.press('KeyA');
+  sim(p2, i2, 0.4);
+  i2.press('ShiftLeft');
+  sim(p2, i2, CFG.dash.aim + 0.05);
+  i2.release('KeyA');
+  i2.press('KeyD');
+  sim(p2, i2, 0.05);
+  near(p2.dashDir.x, -1, 0.01, 'a dash keeps its line after the aim window');
+}
+
 /* -------------------------------------------------------------- collision */
 {
   const { p, world } = makePlayer();

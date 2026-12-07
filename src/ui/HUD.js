@@ -174,15 +174,14 @@ export class HUD {
     this.el.abDash.classList.toggle('cooling', dashCd > 0.02);
     this.el.abDash.querySelector('i').style.transform = `scaleX(${clamp(1 - dashCd, 0, 1)})`;
     this.el.abDash.querySelector('.ab-val').textContent =
-      dashCd > 0.02 ? `${player.dashCooldown.toFixed(1)}s` : CFG.dash.speed.toFixed(1);
+      dashCd > 0.02 ? `${player.dashCooldown.toFixed(1)}s` : 'READY';
 
     const slideCd = player.slideCooldown / CFG.slide.cooldown;
     this.el.abSlide.classList.toggle('active', player.sliding);
     this.el.abSlide.classList.toggle('cooling', slideCd > 0.02);
     this.el.abSlide.querySelector('i').style.transform = `scaleX(${clamp(1 - slideCd, 0, 1)})`;
-    this.el.abSlide.querySelector('.ab-val').textContent = player.sliding
-      ? player.speed.toFixed(1)
-      : CFG.slide.speed.toFixed(1);
+    this.el.abSlide.querySelector('.ab-val').textContent =
+      slideCd > 0.02 ? `${player.slideCooldown.toFixed(1)}s` : 'READY';
 
     const swordCd = sword.cooldown / CFG.sword.cooldown;
     this.el.abSword.classList.toggle('active', sword.swinging);
