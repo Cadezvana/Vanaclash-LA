@@ -23,6 +23,7 @@ npm test           # headless movement + layout checks
 | `CTRL` / `C` | slide (91 u/s) |
 | `SPACE` | jump — hold to auto-hop the instant you land |
 | `R` | respawn · `F` fullscreen · `M` mute · `ESC` pause |
+| `[` `]` | real world speed ×0.12 … ×1.00 (readout never changes) |
 
 `C` is an alternate slide key because `CTRL` + `W` is a reserved browser
 shortcut (it can close the tab).
@@ -61,6 +62,23 @@ How it works:
 
 A concrete example: `slide (91) → hop (93) → hop (95) → dash (105) → jump (81)
 → hop (83) …` — the dash resets the chain but gives you the burst.
+
+## Displayed speed vs. world motion
+
+The speedometer always prints the design numbers — **35 / 105 / 81 / 91** — but
+the arena actually moves at `CFG.motion.scale` of them (**0.32×** by default).
+Walking reads 35 while only covering **11.2 u per second of real travel**; the
+dash reads 105 while moving 33.6 u/s. That keeps the authored numbers on screen
+and the world playable.
+
+* every number in `config.js` stays in *display units*
+* `Player.update()` converts exactly once, where speed becomes velocity:
+  `vel.xz = moveDir * speed * motion.scale`
+* grapple swing speed is normalised the same way, so it still reports in
+  display units
+* `[` and `]` change the scale live between 0.12× and 1.00× — the readout is
+  untouched, only the distance you actually cover changes (the current value is
+  shown on the start and pause screens)
 
 ## Grapple
 

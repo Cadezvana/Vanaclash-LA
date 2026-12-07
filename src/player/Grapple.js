@@ -191,7 +191,7 @@ export class Grapple {
 
     // cap total velocity
     const speed = player.vel.length();
-    const cap = CFG.grapple.maxSpeed * 1.15;
+    const cap = CFG.grapple.maxSpeed * CFG.motion.scale * 1.15;
     if (speed > cap) player.vel.multiplyScalar(cap / speed);
   }
 }

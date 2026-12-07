@@ -40,6 +40,7 @@ export class Game {
     this.hud.setPlaying(false);
     this.hud.showStart(true);
     this.hud.showPause(false);
+    this.updateScaleHint();
     this.onResize();
 
     this.frame = this.frame.bind(this);
@@ -308,6 +309,9 @@ export class Game {
       if (e.code === 'KeyF') {
         this.toggleFullscreen();
       }
+      if (e.code === 'BracketLeft' || e.code === 'BracketRight') {
+        this.adjustMotion(e.code === 'BracketRight' ? 1 : -1);
+      }
       if (e.code === 'Escape' && this.state === 'playing') {
         this.pause();
       }
@@ -400,6 +404,7 @@ export class Game {
     this.state = 'paused';
     this.hud.showPause(true);
     this.hud.updateStats(this.player, this.sentinels);
+    this.updateScaleHint();
     this.audio.slideLoop(false);
     this.input.exitLock();
     this.input.dragLook = false;
@@ -412,6 +417,22 @@ export class Game {
     this.sword.reset();
     this.audio.slideLoop(false);
     this.hud.toast('RESPAWN', 'dash');
+  }
+
+  adjustMotion(dir) {
+    const m = CFG.motion;
+    const next = Math.round((m.scale + dir * m.step) * 100) / 100;
+    m.scale = Math.min(m.max, Math.max(m.min, next));
+    this.updateScaleHint();
+    this.hud?.toast(`WORLD MOTION ×${m.scale.toFixed(2)}`, 'dash');
+  }
+
+  updateScaleHint() {
+    const text = `WORLD MOTION ×${CFG.motion.scale.toFixed(2)}`;
+    const pause = document.getElementById('scaleHint');
+    const start = document.getElementById('startScale');
+    if (pause) pause.textContent = text;
+    if (start) start.textContent = `SPEEDO PRINTS THE DESIGN NUMBERS · ${text}`;
   }
 
   toggleFullscreen() {

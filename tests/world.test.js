@@ -168,7 +168,7 @@ input.release('KeyD');
   player.yaw = 0; // face -Z, up the stairs
   player.speed = 0;
   input.press('KeyW');
-  run(0.7);
+  run(1.6);
   ok(player.pos.y > 3.2, `stairs climb onto a mesa (y=${player.pos.y.toFixed(2)})`);
   input.release('KeyW');
 }

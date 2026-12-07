@@ -12,6 +12,19 @@
  *   every chained hop ....... +2 u/s
  */
 export const CFG = {
+  /**
+   * The speed numbers the HUD reports (35 / 105 / 81 / 91 / +2) are authored
+   * "u/s" values. `motion.scale` is how much of that actually happens in the
+   * world, so the arena plays at a readable pace while the speedometer still
+   * prints the exact design numbers. Lower = slower world, same readout.
+   */
+  motion: {
+    scale: 0.32,
+    min: 0.12,
+    max: 1.0,
+    step: 0.04,
+  },
+
   world: {
     tile: 8, // one grid tile, in units
     grid: 30, // arena is grid x grid tiles

@@ -298,9 +298,9 @@ export class Player {
 
     // ---- steering ----------------------------------------------------
     if (grappling) {
-      // free 3D flight, velocity drives direction
+      // free 3D flight, velocity drives direction (reported in display units)
       const hs = Math.hypot(this.vel.x, this.vel.z);
-      this.speed = hs;
+      this.speed = hs / CFG.motion.scale;
       if (hs > 0.2) this.moveDir.set(this.vel.x / hs, this.vel.z / hs);
     } else if (this.dashTimer > 0) {
       this.moveDir.copy(this.dashDir);
@@ -327,19 +327,20 @@ export class Player {
     if (grappling) this.grapple.pull(this, dt);
 
     // ---- horizontal velocity ----------------------------------------
+    // `speed` is in display units; only `motion.scale` of it becomes motion.
+    const scale = CFG.motion.scale;
     if (!grappling) {
-      this.vel.x = this.moveDir.x * this.speed;
-      this.vel.z = this.moveDir.y * this.speed;
+      this.vel.x = this.moveDir.x * this.speed * scale;
+      this.vel.z = this.moveDir.y * this.speed * scale;
     } else {
-      const hs = Math.hypot(this.vel.x, this.vel.z);
-      const max = CFG.grapple.maxSpeed;
+      let hs = Math.hypot(this.vel.x, this.vel.z);
+      const max = CFG.grapple.maxSpeed * scale;
       if (hs > max) {
         this.vel.x *= max / hs;
         this.vel.z *= max / hs;
-        this.speed = max;
-      } else {
-        this.speed = hs;
+        hs = max;
       }
+      this.speed = hs / scale;
       if (hs > 0.2) this.moveDir.set(this.vel.x / hs, this.vel.z / hs);
     }
 

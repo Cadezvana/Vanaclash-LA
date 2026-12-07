@@ -205,6 +205,35 @@ console.log('\nVANACLASH movement checks\n');
   ok(p.speed < 70, `touching the ground without hopping bleeds speed (${p.speed.toFixed(1)})`);
 }
 
+/* ------------------------------------------- displayed vs. actual motion */
+{
+  const { p } = makePlayer();
+  const input = new FakeInput();
+  input.press('KeyW');
+  sim(p, input, 1.6);
+  near(p.speed, CFG.player.base, 0.5, 'speedo still reads 35 after the slowdown');
+
+  const z0 = p.pos.z;
+  sim(p, input, 1.0);
+  const travelled = Math.abs(p.pos.z - z0);
+  near(
+    travelled,
+    CFG.player.base * CFG.motion.scale,
+    0.9,
+    `one second of walking only moves ${(CFG.player.base * CFG.motion.scale).toFixed(1)}u`
+  );
+
+  // raising the scale speeds the world up without changing the readout
+  const prev = CFG.motion.scale;
+  const z1 = p.pos.z;
+  CFG.motion.scale = 1;
+  sim(p, input, 1.0);
+  const fast = Math.abs(p.pos.z - z1);
+  CFG.motion.scale = prev;
+  ok(fast > travelled * 2.6, 'motion scale changes real distance only');
+  near(p.speed, CFG.player.base, 0.5, 'readout is independent of the motion scale');
+}
+
 /* -------------------------------------------------------------- collision */
 {
   const { p, world } = makePlayer();
@@ -223,10 +252,10 @@ console.log('\nVANACLASH movement checks\n');
 {
   const { p, world } = makePlayer();
   const input = new FakeInput();
-  world.boxes.push({ minX: -10, minY: 0, minZ: -12, maxX: 10, maxY: 0.55, maxZ: -8 });
+  world.boxes.push({ minX: -10, minY: 0, minZ: -44, maxX: 10, maxY: 0.55, maxZ: -8 });
   p.pos.set(0, 0.02, -5);
   input.press('KeyW');
-  sim(p, input, 0.35);
+  sim(p, input, 0.9);
   ok(p.pos.y > 0.4, `step-up climbs a 0.55 kerb (y=${p.pos.y.toFixed(2)})`);
 }
 
