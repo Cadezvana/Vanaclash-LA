@@ -99,6 +99,12 @@ export class HUD {
     const ratio = player.speedRatio;
     this.el.lines.style.opacity = String(clamp((ratio - 0.15) * 0.9, 0, 0.75));
 
+    // crosshair is cheap and wants every frame of responsiveness
+    const hasTarget = !!grapple.probeHit;
+    this.el.crosshair.classList.toggle('targeting', !!aiming);
+    this.el.chGrapple.classList.toggle('valid', hasTarget && !grapple.attached && !grapple.active);
+    this.el.chGrapple.classList.toggle('attached', grapple.attached);
+
     this.acc += dt;
     if (this.acc < 0.045) return;
     this.acc = 0;
@@ -149,12 +155,6 @@ export class HUD {
 
     this.el.kpiTop.textContent = String(Math.round(player.stats.top));
     this.el.kpiSentinels.textContent = `${sentinels.aliveCount}/${sentinels.total}`;
-
-    // ---- crosshair
-    const hasTarget = !!grapple.probeHit;
-    this.el.crosshair.classList.toggle('targeting', !!aiming);
-    this.el.chGrapple.classList.toggle('valid', hasTarget && !grapple.attached && !grapple.active);
-    this.el.chGrapple.classList.toggle('attached', grapple.attached);
 
     // ---- abilities
     const dashCd = player.dashCooldown / CFG.dash.cooldown;

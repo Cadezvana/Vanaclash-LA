@@ -364,6 +364,12 @@ export class Game {
     this.last = performance.now();
     this.acc = 0;
 
+    setTimeout(() => {
+      if (this.state === 'playing' && !this.input.locked) {
+        this.hud.toast('POINTER LOCK OFF · DRAG TO LOOK', '');
+      }
+    }, 1400);
+
     if (!this.introShown) {
       this.introShown = true;
       const hints = [
