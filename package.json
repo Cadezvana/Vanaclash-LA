@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "lint": "eslint src",
-    "test": "node tests/movement.test.js && node tests/world.test.js && node tests/sim.test.js"
+    "test": "node tests/movement.test.js && node tests/world.test.js && node tests/sim.test.js && node tests/display.test.js"
   },
   "dependencies": {
     "three": "^0.169.0"

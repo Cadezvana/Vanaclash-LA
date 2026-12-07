@@ -220,8 +220,8 @@ export class Game {
 
     p.events.onJump = ({ kind, speed, chain }) => {
       audio.jump(0.75 + speed / 260);
-      if (kind === 'dash') hud().toast(`DASH JUMP · ${Math.round(speed)}`, 'dash');
-      else if (kind === 'slide') hud().toast(`SLIDE JUMP · ${Math.round(speed)}`, '');
+      if (kind === 'dash') hud().toast(`DASH JUMP · ${speed.toFixed(1)}`, 'dash');
+      else if (kind === 'slide') hud().toast(`SLIDE JUMP · ${speed.toFixed(1)}`, '');
       if (chain === 5) hud().toast('HOP CHAIN ×5', 'perfect');
     };
 
@@ -250,13 +250,13 @@ export class Game {
       audio.dash();
       this.dashPunch = 1;
       this.shake = Math.max(this.shake, 0.5);
-      hud().toast('DASH · 105', 'dash');
+      hud().toast('DASH · 105.0', 'dash');
     };
 
     p.events.onSlide = () => {
       audio.slideStart();
       audio.slideLoop(true);
-      hud().toast('SLIDE · 91', '');
+      hud().toast('SLIDE · 91.0', '');
     };
 
     p.events.onSlideEnd = () => {
@@ -412,6 +412,7 @@ export class Game {
 
   respawn() {
     this.player.reset();
+    this.hud.snapSpeed(0);
     this.sentinels.reset();
     this.grapple.release();
     this.sword.reset();

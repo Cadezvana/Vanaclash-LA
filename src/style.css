@@ -325,6 +325,7 @@ body {
   line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  min-width: 3.05em;
   color: #f4fafc;
   text-shadow: 0 0 22px rgba(255, 182, 72, 0.18);
   transition: color 100ms linear;
@@ -361,7 +362,6 @@ body {
   width: 0%;
   background: linear-gradient(90deg, #3e8dff 0%, var(--cyan) 38%, var(--amber) 72%, #ff5f5f 100%);
   box-shadow: 0 0 12px rgba(94, 242, 255, 0.6);
-  transition: width 70ms linear;
 }
 
 .speedo-bar .mark {

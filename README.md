@@ -80,6 +80,21 @@ and the world playable.
   untouched, only the distance you actually cover changes (the current value is
   shown on the start and pause screens)
 
+## The speedometer
+
+The HUD prints one decimal (`35.0`, `105.0`, `81.0`). The readout is *eased*
+(`src/ui/Speedometer.js`) so the digits count through a speed change:
+
+* **continuous acceleration** — walking up to 35, easing into a slide, friction
+  — is followed frame-for-frame, so the readout still reaches each speed at the
+  exact moment the controller does;
+* **instantaneous changes** — a dash pinning you at 105, a dash jump resetting to
+  81, a hard landing — are swept across in **0.24 s**, so the digits count up or
+  down instead of teleporting.
+
+It is a display-only layer: the simulation's numbers and timings are untouched,
+and `npm test` asserts both halves (exact ramp tracking + sweep duration).
+
 ## Grapple
 
 `RMB` raycasts up to 145 u. The hook flies out at 320 u/s, then reels you toward

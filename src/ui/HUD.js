@@ -1,5 +1,6 @@
 import { CFG } from '../config.js';
 import { clamp } from '../core/math.js';
+import { Speedometer } from './Speedometer.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -35,6 +36,7 @@ export class HUD {
     };
 
     this.acc = 0;
+    this.speedometer = new Speedometer();
     this.hitTimer = 0;
     this.lastState = '';
     this.flashTimer = 0;
@@ -52,6 +54,11 @@ export class HUD {
     if (this.el.toasts.childElementCount > 4) {
       this.el.toasts.firstElementChild?.remove();
     }
+  }
+
+  /** Snap the readout (respawn) so it does not glide down from the old value. */
+  snapSpeed(value) {
+    this.speedometer.snap(value);
   }
 
   hitMarker() {
@@ -78,7 +85,7 @@ export class HUD {
   }
 
   updateStats(player, sentinels) {
-    this.el.statTop.textContent = Math.round(player.stats.top);
+    this.el.statTop.textContent = player.stats.top.toFixed(1);
     this.el.statHops.textContent = player.stats.hops;
     this.el.statPerfect.textContent = player.stats.perfect;
     this.el.statKills.textContent = sentinels.killed;
@@ -95,7 +102,20 @@ export class HUD {
     this.flashTimer = Math.max(0, this.flashTimer - dt);
     this.el.flash.style.opacity = String(this.flashTimer * 1.6);
 
-    // speed lines ramp with velocity
+    // ---- speedometer -------------------------------------------------
+    // Continuous acceleration (walking up to 35, easing into a slide) is
+    // followed exactly, so the readout still reaches each speed at the same
+    // moment the controller does. Only genuine teleports — a dash pinning you
+    // to 105 in one tick, a dash jump resetting to 81, a hard landing — get
+    // swept across, so the digits count through them instead of snapping.
+    const speed = this.speedometer.update(dt, player.speed);
+
+    this.el.speedNum.textContent = speed.toFixed(1);
+    this.el.speedNum.classList.toggle('fast', speed > 58);
+    this.el.speedNum.classList.toggle('insane', speed > 112);
+    this.el.speedBar.style.width = `${clamp((speed / 170) * 100, 0, 100)}%`;
+
+    // speed lines ramp with real velocity
     const ratio = player.speedRatio;
     this.el.lines.style.opacity = String(clamp((ratio - 0.15) * 0.9, 0, 0.75));
 
@@ -108,14 +128,6 @@ export class HUD {
     this.acc += dt;
     if (this.acc < 0.045) return;
     this.acc = 0;
-
-    const speed = player.speed;
-    const rpm = Math.round(speed);
-
-    this.el.speedNum.textContent = String(rpm);
-    this.el.speedNum.classList.toggle('fast', speed > 58);
-    this.el.speedNum.classList.toggle('insane', speed > 112);
-    this.el.speedBar.style.width = `${clamp((speed / 170) * 100, 0, 100)}%`;
 
     let state = 'IDLE';
     let tag = 'GROUNDED';
@@ -153,7 +165,7 @@ export class HUD {
     this.el.chainNode.textContent = String(player.chain);
     this.el.hopChain.classList.toggle('on', player.chain > 1);
 
-    this.el.kpiTop.textContent = String(Math.round(player.stats.top));
+    this.el.kpiTop.textContent = player.stats.top.toFixed(1);
     this.el.kpiSentinels.textContent = `${sentinels.aliveCount}/${sentinels.total}`;
 
     // ---- abilities
@@ -162,15 +174,15 @@ export class HUD {
     this.el.abDash.classList.toggle('cooling', dashCd > 0.02);
     this.el.abDash.querySelector('i').style.transform = `scaleX(${clamp(1 - dashCd, 0, 1)})`;
     this.el.abDash.querySelector('.ab-val').textContent =
-      dashCd > 0.02 ? `${(player.dashCooldown).toFixed(1)}s` : `${CFG.dash.speed}`;
+      dashCd > 0.02 ? `${player.dashCooldown.toFixed(1)}s` : CFG.dash.speed.toFixed(1);
 
     const slideCd = player.slideCooldown / CFG.slide.cooldown;
     this.el.abSlide.classList.toggle('active', player.sliding);
     this.el.abSlide.classList.toggle('cooling', slideCd > 0.02);
     this.el.abSlide.querySelector('i').style.transform = `scaleX(${clamp(1 - slideCd, 0, 1)})`;
     this.el.abSlide.querySelector('.ab-val').textContent = player.sliding
-      ? `${Math.round(player.speed)}`
-      : `${CFG.slide.speed}`;
+      ? player.speed.toFixed(1)
+      : CFG.slide.speed.toFixed(1);
 
     const swordCd = sword.cooldown / CFG.sword.cooldown;
     this.el.abSword.classList.toggle('active', sword.swinging);
